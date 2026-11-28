@@ -25,6 +25,7 @@ dependencies:
   - pyogrio
   - mapclassify
   - joblib
+  - pyarrow
 
   # General scientific Python
   - numpy
@@ -53,6 +54,9 @@ dependencies:
     - torch
     - torchgeo
     - torchvision
+    - timm
+    - lightning
+    - segmentation-models-pytorch
     - segment-geospatial
     - folium
     - leafmap

@@ -1,0 +1,12 @@
+aoi,priority,units,area_ha,crowns
+ajoie_test,A · now,9,2.25,173
+ajoie_test,B · 0–5 years,1,0.25,19
+ajoie_test,C · 5–10 years,8,2.0,203
+ajoie_test,D · monitor,688,172.0,16160
+fricktal_train,A · now,11,2.75,297
+fricktal_train,B · 0–5 years,6,1.5,152
+fricktal_train,C · 5–10 years,10,2.5,249
+fricktal_train,D · monitor,728,182.0,20929
+fricktal_val,B · 0–5 years,3,0.75,61
+fricktal_val,C · 5–10 years,1,0.25,23
+fricktal_val,D · monitor,330,82.5,7289

@@ -1,0 +1,16 @@
+aoi,tile,product,years
+fricktal_train,2638-1260,SWISSIMAGE 10 cm,"2018, 2021, 2024"
+fricktal_train,2638-1260,swissSURFACE3D,2020
+fricktal_train,2638-1260,swissALTI3D,"2019, 2021"
+fricktal_train,2639-1260,SWISSIMAGE 10 cm,"2018, 2021, 2024"
+fricktal_train,2639-1260,swissSURFACE3D,2020
+fricktal_train,2639-1260,swissALTI3D,"2019, 2021"
+fricktal_val,2639-1261,SWISSIMAGE 10 cm,"2018, 2021, 2024"
+fricktal_val,2639-1261,swissSURFACE3D,2020
+fricktal_val,2639-1261,swissALTI3D,"2019, 2021"
+ajoie_test,2580-1250,SWISSIMAGE 10 cm,"2020, 2023"
+ajoie_test,2580-1250,swissSURFACE3D,2022
+ajoie_test,2580-1250,swissALTI3D,"2019, 2024"
+ajoie_test,2581-1250,SWISSIMAGE 10 cm,"2020, 2023"
+ajoie_test,2581-1250,swissSURFACE3D,2022
+ajoie_test,2581-1250,swissALTI3D,"2019, 2024"

@@ -1,0 +1,6 @@
+aoi,year,unknown,healthy,stressed,dead,share_stressed_%,share_dead_%
+ajoie_test,2020,2,15671,877,69,5.3,0.42
+fricktal_train,2018,3,20383,1227,61,5.7,0.28
+fricktal_train,2024,7,20423,1179,65,5.4,0.3
+fricktal_val,2018,2,6593,836,20,11.2,0.27
+fricktal_val,2024,0,6990,456,5,6.1,0.07

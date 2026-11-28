@@ -1,0 +1,9 @@
+aoi,year,gcc_median,grvi_median,brightness_median,phenology
+fricktal_train,2018,0.394,0.114,79.667,leaf-on
+fricktal_train,2021,0.335,-0.036,86.0,leaf-off
+fricktal_train,2024,0.393,0.094,76.667,leaf-on
+fricktal_val,2018,0.399,0.12,70.0,leaf-on
+fricktal_val,2021,0.342,0.0,63.333,leaf-off
+fricktal_val,2024,0.396,0.104,62.667,leaf-on
+ajoie_test,2020,0.421,0.144,77.667,leaf-on
+ajoie_test,2023,0.345,0.0,69.0,leaf-off

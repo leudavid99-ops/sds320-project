@@ -1,0 +1,8 @@
+,GRVI,GRVI,G,G
+kind,normalised,raw,normalised,raw
+flight,,,,
+ajoie_test 2020,0.104,0.144,93.0,99.0
+fricktal_train 2018,0.104,0.114,92.0,95.0
+fricktal_train 2024,0.104,0.094,93.0,91.0
+fricktal_val 2018,0.104,0.12,92.0,85.0
+fricktal_val 2024,0.104,0.104,93.0,76.0

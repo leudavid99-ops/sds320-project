@@ -1,0 +1,4 @@
+aoi,label,canton,role,tiles,years,area_km2
+fricktal_train,Fricktal AG: Wegenstetten / Gipf-Oberfrick,AG,train,"2638-1260, 2639-1260","2018, 2021, 2024",2.0
+fricktal_val,Fricktal AG: Schupfart,AG,validation,2639-1261,"2018, 2021, 2024",1.0
+ajoie_test,Ajoie JU: Miécourt / Fregiécourt,JU,test,"2580-1250, 2581-1250","2020, 2023",2.0

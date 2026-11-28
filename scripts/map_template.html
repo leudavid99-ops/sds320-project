@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jura Tree Health</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d2321; --muted:#5d6763; --line:#dcdcd5; --accent:#2f5d50;
+  --healthy:#2e7d32; --stressed:#f2a900; --dead:#c62828; --chip:#eef1ee;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161a19; --panel:#1f2523; --ink:#e7ebe9; --muted:#9aa5a0; --line:#323a37; --accent:#8fc3b0; --chip:#2a312e;
+  }
+}
+:root[data-theme="dark"]{--bg:#161a19; --panel:#1f2523; --ink:#e7ebe9; --muted:#9aa5a0; --line:#323a37; --accent:#8fc3b0; --chip:#2a312e;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+  font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{display:grid;grid-template-columns:360px 1fr;height:100%}
+#side{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px 16px 24px}
+#map{height:100%}
+h1{font-size:17px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 12px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 6px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 10px;
+  cursor:pointer;font:inherit}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+select,input[type=range]{width:100%}
+select{padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row label{flex:0 0 110px;color:var(--muted)}
+.legend .item{display:flex;align-items:center;gap:8px;margin:3px 0}
+.sw{width:14px;height:14px;border-radius:3px;flex:0 0 14px}
+.ramp{height:10px;border-radius:5px;margin:4px 0 2px}
+.ramp-l{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.bar{display:flex;height:9px;border-radius:4px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%}
+.note{color:var(--muted);font-size:12px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi div{background:var(--chip);border-radius:8px;padding:8px}
+.kpi b{display:block;font-size:17px}
+.kpi small{color:var(--muted)}
+.leaflet-popup-content{margin:10px 12px;min-width:250px;font:12px/1.4 system-ui,sans-serif}
+.pp h3{margin:0 0 4px;font-size:13px}
+.pp table td,.pp table th{padding:2px 3px}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;color:#fff;font-weight:600;font-size:11px}
+#toggle{display:none}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #side{max-height:46vh;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}
+  #toggle{display:block;position:absolute;right:16px;top:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Tree health in the Jura</h1>
+    <p class="sub">Crown-by-crown health, confidence and 5- / 10-year outlook from swisstopo aerial imagery. Decision support for forest planning, not a field survey.</p>
+
+    <h2>Study area</h2>
+    <div class="seg" id="aoiBtns"></div>
+    <p class="note" id="aoiNote"></p>
+
+    <h2>Show crowns by</h2>
+    <select id="mode">
+      <option value="health">Current health class</option>
+      <option value="confidence">Confidence of the current class</option>
+      <option value="vitality">Vitality forecast (+6 years)</option>
+      <option value="risk">Probability of being dead</option>
+      <option value="stress">Probability of being stressed or dead</option>
+      <option value="priority">Management priority</option>
+    </select>
+    <div id="riskCtl">
+      <div class="row"><label>Horizon</label>
+        <div class="seg" id="yearBtns"></div></div>
+      <div class="row"><label>Scenario</label>
+        <select id="scen">
+          <option value="ref">Reference: 2018–24 rates continue</option>
+          <option value="dry">Hotter-drier: deterioration +50 %</option>
+          <option value="wet">Moister: deterioration −50 %</option>
+        </select></div>
+    </div>
+    <div class="row"><label>Min. confidence</label><input type="range" id="minConf" min="0.33" max="0.95" step="0.01" value="0.33"><span id="minConfV" class="note"></span></div>
+    <div class="row"><label>Only at-risk</label><input type="checkbox" id="onlyBad"><span class="note">stressed or dead now</span></div>
+    <div class="row"><label>Opacity</label><input type="range" id="opac" min="0.2" max="1" step="0.05" value="0.75"></div>
+    <div class="row"><label>Management units</label><input type="checkbox" id="units"><span class="note">0.25 ha cells</span></div>
+
+    <h2>Legend</h2>
+    <div class="legend" id="legend"></div>
+
+    <h2>Area summary</h2>
+    <div class="kpi" id="kpi"></div>
+    <div style="margin-top:10px" id="summary"></div>
+
+    <h2>How to read this map</h2>
+    <p class="note"><b>Health now</b> comes from a U-Net trained in the Fricktal (AG) on 0.5 m SWISSIMAGE colour and canopy height. <b>Confidence</b> is the U-Net's crown-averaged class probability; the popup also shows whether the object detector and the colour rule agree. <b>Forecasts</b> use crown-state transitions observed between the 2018 and 2024 flights (Fricktal), applied per crown with its size, type, vitality, neighbours and terrain. Click a crown or a unit for details.</p>
+    <p class="note"><b>Limits.</b> No field labels were available: classes are a colour-based proxy (leaf-on flights only), and vitality is relative within each flight. Felled crowns after the canopy-height date can show as "dead". Scenarios scale observed rates and are not climate-model runs. Species lists are generic for the Jura; check the cantonal site map and Tree-App before planting.</p>
+    <p class="note">Data: SWISSIMAGE 10 cm, swissSURFACE3D, swissALTI3D © swisstopo; forest mixture © BAFU/WSL (NFI). Workflow: notebooks 01–06 of the SDS320 project.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const F = Object.fromEntries(DATA.fields.map((f, i) => [f, i]));
+const CLS = {1: ["healthy", "var(--healthy)", "#2e7d32"], 2: ["stressed", "var(--stressed)", "#f2a900"], 3: ["dead", "var(--dead)", "#c62828"]};
+const PRI = DATA.priorities;   // [[name, colour], ...]
+const SPECIES = DATA.species;
+const state = {aoi: Object.keys(DATA.aois)[0], mode: "health", year: 2036, scen: "ref", minConf: 0.33, onlyBad: false, opac: 0.75, units: false};
+
+const map = L.map("map", {preferCanvas: true, zoomControl: true});
+const wmts = (layer, time) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/${time}/3857/{z}/{x}/{y}.jpeg`;
+const att = '&copy; <a href="https://www.swisstopo.admin.ch">swisstopo</a>, BAFU/WSL';
+const bases = {
+  "SWISSIMAGE (latest)": L.tileLayer(wmts("ch.swisstopo.swissimage", "current"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
+  "SWISSIMAGE 2024": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2024"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
+  "SWISSIMAGE 2020": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2020"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
+  "SWISSIMAGE 2018": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2018"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
+  "Map (grey)": L.tileLayer(wmts("ch.swisstopo.pixelkarte-grau", "current"), {maxZoom: 20, maxNativeZoom: 18, attribution: att}),
+};
+bases["SWISSIMAGE (latest)"].addTo(map);
+L.control.layers(bases, null, {position: "topright"}).addTo(map);
+L.control.scale({imperial: false}).addTo(map);
+const renderer = L.canvas({padding: 0.5, tolerance: 2});
+
+// decode delta-encoded rings (1e-6 degrees)
+function decode(r) {
+  const out = []; let x = 0, y = 0;
+  for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; out.push([y / 1e6, x / 1e6]); }
+  return out;
+}
+const layers = {}, unitLayers = {};
+for (const [k, a] of Object.entries(DATA.aois)) {
+  const g = L.layerGroup();
+  a.crowns.forEach((ring, i) => {
+    const p = a.props[i];
+    const poly = L.polygon(decode(ring), {renderer, weight: 0.6, color: "#000", opacity: 0.35, fillOpacity: 0.75});
+    poly._p = p; poly._aoi = k;
+    poly.on("click", e => poly.bindPopup(popup(p, a), {maxWidth: 340}).openPopup(e.latlng));
+    g.addLayer(poly);
+  });
+  layers[k] = g;
+  const u = L.layerGroup();
+  a.units.forEach(un => {
+    const r = L.polygon(decode(un.r), {renderer, weight: 1, color: PRI[un.p][1], fillColor: PRI[un.p][1], fillOpacity: 0.35});
+    r.on("click", e => r.bindPopup(unitPopup(un), {maxWidth: 340}).openPopup(e.latlng));
+    u.addLayer(r);
+  });
+  unitLayers[k] = u;
+}
+
+const pct = v => (v == null || isNaN(v)) ? "–" : (100 * v).toFixed(v < 0.1 ? 1 : 0) + " %";
+const num = (v, d = 1) => (v == null || isNaN(v)) ? "–" : (+v).toFixed(d);
+function bar(h, s, d) {
+  return `<div class="bar"><span style="width:${100*h}%;background:${CLS[1][1]}"></span><span style="width:${100*s}%;background:${CLS[2][1]}"></span><span style="width:${100*d}%;background:${CLS[3][1]}"></span></div>`;
+}
+function popup(p, a) {
+  const c = p[F.cls_now], agree = p[F.n_agree];
+  const det = p[F.det_class] > 0 ? `${CLS[p[F.det_class]][0]} (score ${num(p[F.det_score], 2)})` : (a.role === "train" ? "n/a (training area)" : "not detected");
+  const rule = p[F.rule_class] > 0 ? CLS[p[F.rule_class]][0] : "–";
+  let rows = "";
+  for (const yr of [2026, 2031, 2036]) {
+    rows += `<tr><td>${yr}</td>` + ["ref", "dry", "wet"].map(s => `<td>${pct(p[F[`pd_${yr}_${s}`]])}</td>`).join("") + "</tr>";
+  }
+  return `<div class="pp"><h3>Crown ${p[F.id]} · <span class="tag" style="background:${CLS[c][2]}">${CLS[c][0]}</span></h3>
+  <div>${p[F.conifer] ? "conifer" : "deciduous"} · ${num(p[F.height], 0)} m tall · ${num(p[F.area], 0)} m² crown</div>
+  <div style="margin:6px 0 2px">Now (${a.base_year}): ${bar(p[F.p_h], p[F.p_s], p[F.p_d])}</div>
+  <div class="note">healthy ${pct(p[F.p_h])} · stressed ${pct(p[F.p_s])} · dead ${pct(p[F.p_d])}</div>
+  <div><b>Confidence ${pct(p[F.conf])}</b> · ${agree}/3 methods agree (U-Net, detector: ${det}, colour rule: ${rule})</div>
+  <div style="margin-top:4px">Vitality z now ${num(p[F.vit_now])} → forecast ${num(p[F.vit_fc])} (${a.base_year + 6})</div>
+  <table style="margin-top:6px"><tr><th>P(dead)</th><th>reference</th><th>hotter-drier</th><th>moister</th></tr>${rows}</table>
+  <div class="note">2036 reference, 90 % bootstrap interval: ${pct(p[F.q05])} – ${pct(p[F.q95])}</div>
+  <div style="margin-top:6px"><span class="tag" style="background:${PRI[p[F.prio]][1]};color:#111">${PRI[p[F.prio]][0]}</span></div>
+  <div class="note" style="margin-top:3px">${SPECIES[p[F.spec]]}</div></div>`;
+}
+function unitPopup(u) {
+  return `<div class="pp"><h3>Management unit (0.25 ha) · <span class="tag" style="background:${PRI[u.p][1]};color:#111">${PRI[u.p][0]}</span></h3>
+  <table><tr><td>crowns</td><td>${u.n}</td></tr><tr><td>conifer share</td><td>${pct(u.cs)}</td></tr>
+  <tr><td>stressed or dead now</td><td>${pct(u.b)}</td></tr><tr><td>crowns likely dead now</td><td>${u.nd}</td></tr>
+  <tr><td>dead by 2036 (reference)</td><td>${pct(u.d36)}</td></tr><tr><td>dead by 2036 (hotter-drier)</td><td>${pct(u.d36d)}</td></tr>
+  <tr><td>site type</td><td>${u.st}</td></tr></table>
+  <div style="margin-top:6px"><b>Species:</b> ${SPECIES[u.s]}</div></div>`;
+}
+
+// colour ramps
+const lerp = (a, b, t) => a + (b - a) * t;
+function ramp(stops, t) {
+  t = Math.max(0, Math.min(1, t));
+  const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i;
+  const c0 = stops[i], c1 = stops[i + 1];
+  return `rgb(${[0, 1, 2].map(k => Math.round(lerp(c0[k], c1[k], f))).join(",")})`;
+}
+const RISK = [[255, 247, 236], [253, 187, 132], [239, 101, 72], [179, 0, 0], [80, 0, 30]];
+const DIV = [[165, 0, 38], [244, 109, 67], [254, 224, 139], [166, 217, 106], [0, 104, 55]];
+const CONF = [[94, 60, 153], [178, 171, 210], [230, 245, 208], [77, 172, 38]];
+const rampCss = s => `linear-gradient(90deg, ${[0, .25, .5, .75, 1].map(t => ramp(s, t)).join(",")})`;
+
+function colour(p) {
+  switch (state.mode) {
+    case "health": return CLS[p[F.cls_now]][2];
+    case "confidence": return ramp(CONF, (p[F.conf] - 0.33) / 0.67);
+    case "vitality": return ramp(DIV, (p[F.vit_fc] + 3) / 6);
+    case "risk": return ramp(RISK, p[F[`pd_${state.year}_${state.scen}`]] / 0.5);
+    case "stress": return ramp(RISK, (p[F[`pd_${state.year}_${state.scen}`]] + p[F[`ps_${state.year}_${state.scen}`]]) / 0.6);
+    case "priority": return PRI[p[F.prio]][1];
+  }
+}
+function restyle() {
+  const g = layers[state.aoi];
+  g.eachLayer(l => {
+    const p = l._p;
+    const hide = p[F.conf] < state.minConf || (state.onlyBad && p[F.cls_now] === 1);
+    l.setStyle({fillColor: colour(p), fillOpacity: hide ? 0 : state.opac, opacity: hide ? 0 : 0.35, interactive: !hide});
+  });
+  legend();
+}
+function legend() {
+  const el = document.getElementById("legend");
+  const yr = state.year, sc = document.getElementById("scen").selectedOptions[0].text;
+  if (state.mode === "health") el.innerHTML = [1, 2, 3].map(c => `<div class="item"><span class="sw" style="background:${CLS[c][2]}"></span>${CLS[c][0]}</div>`).join("");
+  else if (state.mode === "priority") el.innerHTML = PRI.map(p => `<div class="item"><span class="sw" style="background:${p[1]}"></span>${p[0]}</div>`).join("");
+  else {
+    const m = {confidence: [CONF, "33 % (uncertain)", "100 %", "Probability of the most likely class"],
+               vitality: [DIV, "−3 (much less green)", "+3", `Relative vitality z forecast for ${DATA.aois[state.aoi].base_year + 6}`],
+               risk: [RISK, "0 %", "≥ 50 %", `P(dead) by ${yr} · ${sc}`],
+               stress: [RISK, "0 %", "≥ 60 %", `P(stressed or dead) in ${yr} · ${sc}`]}[state.mode];
+    el.innerHTML = `<div class="note">${m[3]}</div><div class="ramp" style="background:${rampCss(m[0])}"></div><div class="ramp-l"><span>${m[1]}</span><span>${m[2]}</span></div>`;
+  }
+  document.getElementById("riskCtl").style.display = (state.mode === "risk" || state.mode === "stress") ? "" : "none";
+}
+function summary() {
+  const a = DATA.aois[state.aoi];
+  const s = a.summary;
+  const now = s.find(r => r.year === a.base_year && r.scenario === "ref");
+  document.getElementById("kpi").innerHTML =
+    `<div><b>${a.n.toLocaleString()}</b><small>crowns</small></div>` +
+    `<div><b>${pct(now.stressed + now.dead)}</b><small>stressed or dead (${a.base_year})</small></div>` +
+    `<div><b>${pct(s.find(r => r.year === 2036 && r.scenario === state.scen).dead)}</b><small>dead by 2036 (${state.scen})</small></div>`;
+  let h = `<table><tr><th>Year</th><th>Scenario</th><th></th><th>stressed</th><th>dead</th></tr>`;
+  for (const r of s) {
+    if (r.year !== a.base_year && r.scenario !== state.scen) continue;
+    if (r.year === a.base_year && r.scenario !== "ref") continue;
+    h += `<tr><td>${r.year}</td><td>${r.year === a.base_year ? "observed" : r.scenario}</td><td>${bar(r.healthy, r.stressed, r.dead)}</td><td>${pct(r.stressed)}</td><td>${pct(r.dead)}</td></tr>`;
+  }
+  h += "</table>";
+  h += `<p class="note">Management units: ` + a.prio_counts.map((n, i) => `${PRI[i][0]}: ${n}`).join(" · ") + `</p>`;
+  document.getElementById("summary").innerHTML = h;
+  document.getElementById("aoiNote").textContent = a.note;
+}
+function showAoi(k, fit = true) {
+  Object.values(layers).forEach(l => map.removeLayer(l));
+  Object.values(unitLayers).forEach(l => map.removeLayer(l));
+  state.aoi = k;
+  layers[k].addTo(map);
+  if (state.units) unitLayers[k].addTo(map);
+  if (fit) map.fitBounds(DATA.aois[k].bounds);
+  document.querySelectorAll("#aoiBtns button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  restyle(); summary();
+}
+// controls
+const aoiBtns = document.getElementById("aoiBtns");
+for (const [k, a] of Object.entries(DATA.aois)) {
+  const b = document.createElement("button"); b.textContent = a.short; b.dataset.k = k; b.onclick = () => showAoi(k);
+  aoiBtns.appendChild(b);
+}
+const yearBtns = document.getElementById("yearBtns");
+for (const y of [2026, 2031, 2036]) {
+  const b = document.createElement("button"); b.textContent = y === 2026 ? "2026 (today)" : `${y} (+${y - 2026} y)`;
+  b.dataset.y = y; b.className = y === state.year ? "on" : "";
+  b.onclick = () => { state.year = y; yearBtns.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.y === y)); restyle(); };
+  yearBtns.appendChild(b);
+}
+document.getElementById("mode").onchange = e => { state.mode = e.target.value; restyle(); };
+document.getElementById("scen").onchange = e => { state.scen = e.target.value; restyle(); summary(); };
+const mc = document.getElementById("minConf"), mcv = document.getElementById("minConfV");
+mc.oninput = () => { state.minConf = +mc.value; mcv.textContent = Math.round(100 * mc.value) + " %"; restyle(); };
+mcv.textContent = "33 %";
+document.getElementById("onlyBad").onchange = e => { state.onlyBad = e.target.checked; restyle(); };
+document.getElementById("opac").oninput = e => { state.opac = +e.target.value; restyle(); };
+document.getElementById("units").onchange = e => { state.units = e.target.checked; showAoi(state.aoi, false); };
+showAoi(state.aoi);
+</script>
+</body>
+</html>
