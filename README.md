@@ -175,7 +175,7 @@ Generative AI (Claude, Anthropic) was used as a coding assistant: to write and d
 
 ## Licence and citation
 
-No licence file has been added yet; one will be chosen before submission. Geodata © swisstopo (SWISSIMAGE, swissSURFACE3D, swissALTI3D), © BAFU/WSL (NFI forest mixture). Sentinel-2 products contain modified Copernicus Sentinel data.
+Geodata © swisstopo (SWISSIMAGE, swissSURFACE3D, swissALTI3D), © BAFU/WSL (NFI forest mixture). Sentinel-2 products contain modified Copernicus Sentinel data.
 
 Key references:
 
