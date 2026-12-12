@@ -1,0 +1,17 @@
+aoi,year,use,crown_type,crowns,grvi_median,share_crowns_yellow_brown
+fricktal_train,2018,labels,deciduous,14502,0.123,0.006
+fricktal_train,2018,labels,conifer,7009,0.09,0.003
+fricktal_train,2021,crown type only,deciduous,14502,-0.045,1.0
+fricktal_train,2021,crown type only,conifer,7009,0.03,0.141
+fricktal_train,2024,labels,deciduous,14502,0.097,0.023
+fricktal_train,2024,labels,conifer,7009,0.083,0.023
+fricktal_val,2018,labels,deciduous,4090,0.121,0.009
+fricktal_val,2018,labels,conifer,3287,0.104,0.001
+fricktal_val,2021,crown type only,deciduous,4090,-0.017,0.91
+fricktal_val,2021,crown type only,conifer,3287,0.034,0.0
+fricktal_val,2024,labels,deciduous,4090,0.098,0.022
+fricktal_val,2024,labels,conifer,3287,0.104,0.024
+ajoie_test,2020,labels,deciduous,10622,0.153,0.007
+ajoie_test,2020,labels,conifer,5785,0.127,0.007
+ajoie_test,2023,crown type only,deciduous,10622,-0.017,0.837
+ajoie_test,2023,crown type only,conifer,5785,0.059,0.0

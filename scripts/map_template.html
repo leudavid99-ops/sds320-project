@@ -121,13 +121,19 @@ const map = L.map("map", {preferCanvas: true, zoomControl: true});
 const wmts = (layer, time) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/${time}/3857/{z}/{x}/{y}.jpeg`;
 const att = '&copy; <a href="https://www.swisstopo.admin.ch">swisstopo</a>, BAFU/WSL';
 const bases = {
-  "SWISSIMAGE (latest)": L.tileLayer(wmts("ch.swisstopo.swissimage", "current"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
+  "SWISSIMAGE latest (may be leaf-off)": L.tileLayer(wmts("ch.swisstopo.swissimage", "current"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
   "SWISSIMAGE 2024": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2024"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
   "SWISSIMAGE 2020": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2020"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
   "SWISSIMAGE 2018": L.tileLayer(wmts("ch.swisstopo.swissimage-product", "2018"), {maxZoom: 20, maxNativeZoom: 19, attribution: att}),
   "Map (grey)": L.tileLayer(wmts("ch.swisstopo.pixelkarte-grau", "current"), {maxZoom: 20, maxNativeZoom: 18, attribution: att}),
 };
-bases["SWISSIMAGE (latest)"].addTo(map);
+let baseOn = null;
+function setBase(name) {
+  if (baseOn === name) return;
+  if (baseOn) map.removeLayer(bases[baseOn]);
+  bases[name].addTo(map); baseOn = name;
+}
+map.on("baselayerchange", e => { baseOn = e.name; });
 L.control.layers(bases, null, {position: "topright"}).addTo(map);
 L.control.scale({imperial: false}).addTo(map);
 const renderer = L.canvas({padding: 0.5, tolerance: 2});
@@ -254,7 +260,7 @@ function summary() {
   h += "</table>";
   h += `<p class="note">Management units: ` + a.prio_counts.map((n, i) => `${PRI[i][0]}: ${n}`).join(" · ") + `</p>`;
   document.getElementById("summary").innerHTML = h;
-  document.getElementById("aoiNote").textContent = a.note;
+  document.getElementById("aoiNote").textContent = `${a.note} Background: SWISSIMAGE ${a.base_year}, the flight the health was read from.`;
 }
 function showAoi(k, fit = true) {
   Object.values(layers).forEach(l => map.removeLayer(l));
@@ -263,6 +269,9 @@ function showAoi(k, fit = true) {
   layers[k].addTo(map);
   if (state.units) unitLayers[k].addTo(map);
   if (fit) map.fitBounds(DATA.aois[k].bounds);
+  // compare crowns with the flight their health was read from, not the latest (possibly leaf-off) flight
+  const b = `SWISSIMAGE ${DATA.aois[k].base_year}`;
+  if (fit) setBase(bases[b] ? b : "SWISSIMAGE latest (may be leaf-off)");   // not when only the units toggle changes
   document.querySelectorAll("#aoiBtns button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
   restyle(); summary();
 }

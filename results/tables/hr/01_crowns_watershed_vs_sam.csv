@@ -1,0 +1,7 @@
+aoi,method,crowns,median_area_m2,canopy_covered,shadow_share_in_crowns
+fricktal_train,watershed,21674,54.5,0.861,0.139
+fricktal_train,box + SAM,21511,50.0,0.747,0.116
+fricktal_val,watershed,7451,66.0,0.891,0.136
+fricktal_val,box + SAM,7377,56.25,0.72,0.082
+ajoie_test,watershed,16619,59.25,0.835,0.131
+ajoie_test,box + SAM,16407,55.0,0.719,0.084

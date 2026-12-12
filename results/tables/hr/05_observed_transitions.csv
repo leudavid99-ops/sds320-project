@@ -1,7 +1,7 @@
 state,healthy,stressed,dead,aoi,n
-healthy,0.952,0.046,0.002,fricktal_train,20378
-stressed,0.794,0.186,0.02,fricktal_train,1225
-dead,0.787,0.197,0.016,fricktal_train,61
-healthy,0.958,0.042,0.001,fricktal_val,6593
-stressed,0.791,0.209,0.0,fricktal_val,836
-dead,0.65,0.3,0.05,fricktal_val,20
+healthy,0.932,0.063,0.005,fricktal_train,20060
+stressed,0.698,0.258,0.044,fricktal_train,1349
+dead,0.506,0.379,0.115,fricktal_train,87
+healthy,0.944,0.053,0.003,fricktal_val,6553
+stressed,0.765,0.226,0.009,fricktal_val,800
+dead,0.444,0.444,0.111,fricktal_val,18

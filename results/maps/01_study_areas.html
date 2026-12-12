@@ -17,7 +17,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_d8da28cd8909e9ceca7fb6872cf68ea1 {
+                #map_3061e0f9dcbf9d2852e4f321bee0d8a1 {
                     position: relative;
                     width: 100.0%;
                     height: 100.0%;
@@ -54,14 +54,14 @@
 <body>
     
     
-            <div class="folium-map" id="map_d8da28cd8909e9ceca7fb6872cf68ea1" ></div>
+            <div class="folium-map" id="map_3061e0f9dcbf9d2852e4f321bee0d8a1" ></div>
         
 </body>
 <script>
     
     
-            var map_d8da28cd8909e9ceca7fb6872cf68ea1 = L.map(
-                "map_d8da28cd8909e9ceca7fb6872cf68ea1",
+            var map_3061e0f9dcbf9d2852e4f321bee0d8a1 = L.map(
+                "map_3061e0f9dcbf9d2852e4f321bee0d8a1",
                 {
                     center: [47.45, 7.55],
                     crs: L.CRS.EPSG3857,
@@ -78,7 +78,7 @@
 
         
     
-            var tile_layer_fd17f464632e2e01ceba6ea043eb60d8 = L.tileLayer(
+            var tile_layer_042b6af2bb80c67038e6cf9254b0c400 = L.tileLayer(
                 "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
                 {
   "minZoom": 0,
@@ -95,10 +95,10 @@
             );
         
     
-            tile_layer_fd17f464632e2e01ceba6ea043eb60d8.addTo(map_d8da28cd8909e9ceca7fb6872cf68ea1);
+            tile_layer_042b6af2bb80c67038e6cf9254b0c400.addTo(map_3061e0f9dcbf9d2852e4f321bee0d8a1);
         
     
-            var tile_layer_6cc5ceb22443c548855c3066e394e40e = L.tileLayer(
+            var tile_layer_d849a676e24c8d52652ccb48ade4ea4f = L.tileLayer(
                 "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg",
                 {
   "minZoom": 0,
@@ -115,35 +115,35 @@
             );
         
     
-        function geo_json_eb7ba9047bf5aa4492a947f20aa10497_styler(feature) {
+        function geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#1565c0", "fillOpacity": 0.1, "weight": 3};
             }
         }
 
-        function geo_json_eb7ba9047bf5aa4492a947f20aa10497_onEachFeature(feature, layer) {
+        function geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_eb7ba9047bf5aa4492a947f20aa10497 = L.geoJson(null, {
-                onEachFeature: geo_json_eb7ba9047bf5aa4492a947f20aa10497_onEachFeature,
+        var geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc = L.geoJson(null, {
+                onEachFeature: geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_onEachFeature,
             
-                style: geo_json_eb7ba9047bf5aa4492a947f20aa10497_styler,
+                style: geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_styler,
             ...{
 }
         });
 
-        function geo_json_eb7ba9047bf5aa4492a947f20aa10497_add (data) {
-            geo_json_eb7ba9047bf5aa4492a947f20aa10497
+        function geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_add (data) {
+            geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc
                 .addData(data);
         }
-            geo_json_eb7ba9047bf5aa4492a947f20aa10497_add({"features": [{"geometry": {"coordinates": [[[7.969395356653379, 47.489546273318034], [7.969485040547068, 47.498539981231254], [7.942942668155129, 47.498658512370305], [7.942857476220704, 47.48966478461732], [7.969395356653379, 47.489546273318034]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc_add({"features": [{"geometry": {"coordinates": [[[7.969395356653379, 47.489546273318034], [7.969485040547068, 47.498539981231254], [7.942942668155129, 47.498658512370305], [7.942857476220704, 47.48966478461732], [7.969395356653379, 47.489546273318034]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_eb7ba9047bf5aa4492a947f20aa10497.bindTooltip(
+            geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc.bindTooltip(
                 `<div>
                      train: Fricktal AG: Wegenstetten / Gipf-Oberfrick (2 km², flights 2018, 2021, 2024)
                  </div>`,
@@ -153,38 +153,38 @@
             );
         
     
-            geo_json_eb7ba9047bf5aa4492a947f20aa10497.addTo(map_d8da28cd8909e9ceca7fb6872cf68ea1);
+            geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc.addTo(map_3061e0f9dcbf9d2852e4f321bee0d8a1);
         
     
-        function geo_json_4570975c40dea9c5c0b9f634ca97a2b9_styler(feature) {
+        function geo_json_a72b6b34f2cce7925ca242fd0ae9f360_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#6a1b9a", "fillOpacity": 0.1, "weight": 3};
             }
         }
 
-        function geo_json_4570975c40dea9c5c0b9f634ca97a2b9_onEachFeature(feature, layer) {
+        function geo_json_a72b6b34f2cce7925ca242fd0ae9f360_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_4570975c40dea9c5c0b9f634ca97a2b9 = L.geoJson(null, {
-                onEachFeature: geo_json_4570975c40dea9c5c0b9f634ca97a2b9_onEachFeature,
+        var geo_json_a72b6b34f2cce7925ca242fd0ae9f360 = L.geoJson(null, {
+                onEachFeature: geo_json_a72b6b34f2cce7925ca242fd0ae9f360_onEachFeature,
             
-                style: geo_json_4570975c40dea9c5c0b9f634ca97a2b9_styler,
+                style: geo_json_a72b6b34f2cce7925ca242fd0ae9f360_styler,
             ...{
 }
         });
 
-        function geo_json_4570975c40dea9c5c0b9f634ca97a2b9_add (data) {
-            geo_json_4570975c40dea9c5c0b9f634ca97a2b9
+        function geo_json_a72b6b34f2cce7925ca242fd0ae9f360_add (data) {
+            geo_json_a72b6b34f2cce7925ca242fd0ae9f360
                 .addData(data);
         }
-            geo_json_4570975c40dea9c5c0b9f634ca97a2b9_add({"features": [{"geometry": {"coordinates": [[[7.969485040547068, 47.498539981231254], [7.969574754916864, 47.50753366145317], [7.956301336842435, 47.50759369827174], [7.956213869207338, 47.49860000799888], [7.969485040547068, 47.498539981231254]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_a72b6b34f2cce7925ca242fd0ae9f360_add({"features": [{"geometry": {"coordinates": [[[7.969485040547068, 47.498539981231254], [7.969574754916864, 47.50753366145317], [7.956301336842435, 47.50759369827174], [7.956213869207338, 47.49860000799888], [7.969485040547068, 47.498539981231254]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_4570975c40dea9c5c0b9f634ca97a2b9.bindTooltip(
+            geo_json_a72b6b34f2cce7925ca242fd0ae9f360.bindTooltip(
                 `<div>
                      validation: Fricktal AG: Schupfart (1 km², flights 2018, 2021, 2024)
                  </div>`,
@@ -194,38 +194,38 @@
             );
         
     
-            geo_json_4570975c40dea9c5c0b9f634ca97a2b9.addTo(map_d8da28cd8909e9ceca7fb6872cf68ea1);
+            geo_json_a72b6b34f2cce7925ca242fd0ae9f360.addTo(map_3061e0f9dcbf9d2852e4f321bee0d8a1);
         
     
-        function geo_json_d397ea2074d62da5d1e24f9092f89611_styler(feature) {
+        function geo_json_c65ef8f2db0d396d446490498e984fc5_styler(feature) {
             switch(feature.id) {
                 default:
                     return {"color": "#c62828", "fillOpacity": 0.1, "weight": 3};
             }
         }
 
-        function geo_json_d397ea2074d62da5d1e24f9092f89611_onEachFeature(feature, layer) {
+        function geo_json_c65ef8f2db0d396d446490498e984fc5_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_d397ea2074d62da5d1e24f9092f89611 = L.geoJson(null, {
-                onEachFeature: geo_json_d397ea2074d62da5d1e24f9092f89611_onEachFeature,
+        var geo_json_c65ef8f2db0d396d446490498e984fc5 = L.geoJson(null, {
+                onEachFeature: geo_json_c65ef8f2db0d396d446490498e984fc5_onEachFeature,
             
-                style: geo_json_d397ea2074d62da5d1e24f9092f89611_styler,
+                style: geo_json_c65ef8f2db0d396d446490498e984fc5_styler,
             ...{
 }
         });
 
-        function geo_json_d397ea2074d62da5d1e24f9092f89611_add (data) {
-            geo_json_d397ea2074d62da5d1e24f9092f89611
+        function geo_json_c65ef8f2db0d396d446490498e984fc5_add (data) {
+            geo_json_c65ef8f2db0d396d446490498e984fc5
                 .addData(data);
         }
-            geo_json_d397ea2074d62da5d1e24f9092f89611_add({"features": [{"geometry": {"coordinates": [[[7.200177368926507, 47.40057085718064], [7.20013690949572, 47.40956499017282], [7.173638516245497, 47.40950700983609], [7.173683452916697, 47.400512886580074], [7.200177368926507, 47.40057085718064]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_c65ef8f2db0d396d446490498e984fc5_add({"features": [{"geometry": {"coordinates": [[[7.200177368926507, 47.40057085718064], [7.20013690949572, 47.40956499017282], [7.173638516245497, 47.40950700983609], [7.173683452916697, 47.400512886580074], [7.200177368926507, 47.40057085718064]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_d397ea2074d62da5d1e24f9092f89611.bindTooltip(
+            geo_json_c65ef8f2db0d396d446490498e984fc5.bindTooltip(
                 `<div>
                      test: Ajoie JU: Miécourt / Fregiécourt (2 km², flights 2020, 2023)
                  </div>`,
@@ -235,29 +235,29 @@
             );
         
     
-            geo_json_d397ea2074d62da5d1e24f9092f89611.addTo(map_d8da28cd8909e9ceca7fb6872cf68ea1);
+            geo_json_c65ef8f2db0d396d446490498e984fc5.addTo(map_3061e0f9dcbf9d2852e4f321bee0d8a1);
         
     
-            var layer_control_99d900ff3d1c06f07608294f2694d276_layers = {
+            var layer_control_0aa65009adc9b4a73a1ee8eebeea13a1_layers = {
                 base_layers : {
-                    "swisstopo map (grey)" : tile_layer_fd17f464632e2e01ceba6ea043eb60d8,
-                    "SWISSIMAGE" : tile_layer_6cc5ceb22443c548855c3066e394e40e,
+                    "swisstopo map (grey)" : tile_layer_042b6af2bb80c67038e6cf9254b0c400,
+                    "SWISSIMAGE" : tile_layer_d849a676e24c8d52652ccb48ade4ea4f,
                 },
                 overlays :  {
-                    "train: Fricktal AG: Wegenstetten / Gipf-Oberfrick" : geo_json_eb7ba9047bf5aa4492a947f20aa10497,
-                    "validation: Fricktal AG: Schupfart" : geo_json_4570975c40dea9c5c0b9f634ca97a2b9,
-                    "test: Ajoie JU: Mi\u00e9court / Fregi\u00e9court" : geo_json_d397ea2074d62da5d1e24f9092f89611,
+                    "train: Fricktal AG: Wegenstetten / Gipf-Oberfrick" : geo_json_53a2f3b7e1388d1e5dd81a04a9ba13fc,
+                    "validation: Fricktal AG: Schupfart" : geo_json_a72b6b34f2cce7925ca242fd0ae9f360,
+                    "test: Ajoie JU: Mi\u00e9court / Fregi\u00e9court" : geo_json_c65ef8f2db0d396d446490498e984fc5,
                 },
             };
-            let layer_control_99d900ff3d1c06f07608294f2694d276 = L.control.layers(
-                layer_control_99d900ff3d1c06f07608294f2694d276_layers.base_layers,
-                layer_control_99d900ff3d1c06f07608294f2694d276_layers.overlays,
+            let layer_control_0aa65009adc9b4a73a1ee8eebeea13a1 = L.control.layers(
+                layer_control_0aa65009adc9b4a73a1ee8eebeea13a1_layers.base_layers,
+                layer_control_0aa65009adc9b4a73a1ee8eebeea13a1_layers.overlays,
                 {
   "position": "topright",
   "collapsed": true,
   "autoZIndex": true,
 }
-            ).addTo(map_d8da28cd8909e9ceca7fb6872cf68ea1);
+            ).addTo(map_3061e0f9dcbf9d2852e4f321bee0d8a1);
 
         
 </script>

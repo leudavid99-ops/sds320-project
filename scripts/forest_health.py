@@ -419,18 +419,14 @@ def surface_roughness(dsm):
     return np.abs(ndi.laplace(ndi.gaussian_filter(np.nan_to_num(dsm), 0.7)))
 
 
-def delineate_crowns(aoi: str, rough_thr: float = 0.2, overwrite: bool = False):
-    """Crown labels + attribute table for one AOI, cached as crowns.tif / crowns.parquet.
-
-    Steps: NFI forest mask -> watershed on CHM -> drop smooth objects (roofs) -> attributes
-    (height, area, terrain, NFI deciduous share) -> conifer/deciduous from the leaf-off flight.
-    """
-    import pandas as pd
+def watershed_crowns(aoi: str, rough_thr: float = 0.2):
+    """CHM-watershed crowns without roofs (int32 labels 1..n). Cached as crowns_watershed.tif."""
     from scipy import ndimage as ndi
     from skimage.segmentation import relabel_sequential
     d = aoi_dir(aoi)
-    if (d / "crowns.tif").exists() and (d / "crowns.parquet").exists() and not overwrite:
-        return read_tif(d / "crowns.tif", 1).astype("int32"), pd.read_parquet(d / "crowns.parquet")
+    p = d / "crowns_watershed.tif"
+    if p.exists():
+        return read_tif(p, 1).astype("int32")
     chm = read_tif(d / "chm.tif", 1)
     fm = read_tif(d / "forest_mix.tif", 1)
     lab = segment_crowns(chm, forest=forest_mask(fm))
@@ -438,7 +434,165 @@ def delineate_crowns(aoi: str, rough_thr: float = 0.2, overwrite: bool = False):
     rough = ndi.median(surface_roughness(read_tif(d / "dsm.tif", 1)), lab, idx)
     lab = paint_labels(lab, idx, np.where(rough >= rough_thr, idx, 0), dtype="int32")
     lab = relabel_sequential(lab)[0].astype("int32")
+    write_tif(p, lab, aoi, "int32", nodata=0)
+    return lab
+
+
+# --------------------------------------------------------------------------
+# Crown polygons: tree boxes from the CHM, outlines from box-prompted SAM
+# --------------------------------------------------------------------------
+SAM_RES = 0.2           # image resolution fed to SAM (m); a beech crown is 30-60 px wide
+SAM_CORE_M = 160        # each chunk owns the boxes whose centre lies in its 160 m core ...
+SAM_PAD_M = 20          # ... and sees 20 m of context on every side (200 m = 1000 px)
+
+
+def sam_year(aoi: str) -> int:
+    """Leaf-on flight whose 10 cm image defines the crown outlines (the latest one)."""
+    return max(AOIS[aoi]["leaf_on"])
+
+
+def download_rgb10cm(aoi: str, year: int | None = None):
+    """Full-resolution SWISSIMAGE 10 cm tiles of one flight (about 80 MB per km²), cached."""
+    import requests
+    year = year or sam_year(aoi)
+    d = aoi_dir(aoi)
+    inv = json.loads((d / "inventory.json").read_text())
+    paths = []
+    for tile, href in inv["images"][str(year)].items():
+        out = d / f"rgb10cm_{year}_{tile}.tif"
+        if not out.exists():
+            r = requests.get(href, stream=True, timeout=120)
+            r.raise_for_status()
+            tmp = out.with_suffix(".part")
+            with open(tmp, "wb") as f:
+                for ch in r.iter_content(1 << 20):
+                    f.write(ch)
+            tmp.rename(out)
+        paths.append(out)
+    return paths
+
+
+def tree_boxes(lab):
+    """One box per crown (L06 corner format, 0.5 m pixel indices): row0, col0, row1, col1, centre."""
+    import pandas as pd
+    from scipy import ndimage as ndi
+    sl = ndi.find_objects(lab)
+    rows = [(i + 1, s[0].start, s[1].start, s[0].stop, s[1].stop) for i, s in enumerate(sl) if s is not None]
+    b = pd.DataFrame(rows, columns=["prompt_id", "r0", "c0", "r1", "c1"])
+    b["rc"], b["cc"] = (b.r0 + b.r1) / 2, (b.c0 + b.c1) / 2
+    return b
+
+
+def sam_crowns(aoi: str, prompts, year: int | None = None, model_type: str = "vit_b",
+               min_score: float = 0.6, min_area_m2: float = 4.0, margin_m: float = 2.0, batch: int = 48,
+               verbose: bool = True):
+    """Crown polygons from box prompts with Segment Anything (samgeo), on the 10 cm image at SAM_RES.
+
+    prompts: label raster whose objects give the boxes (CHM-watershed crowns).
+    Each SAM mask is clipped to its box + margin_m, reduced to the connected part with the most area,
+    resampled to the 0.5 m grid and painted from large to small (smaller crowns win overlaps).
+    Returns (int32 labels 1..n, DataFrame with prompt_id, sam_score, sam_area_m2).
+    """
+    import pandas as pd, torch, rasterio
+    from rasterio.merge import merge
+    from scipy import ndimage as ndi
+    from skimage.transform import resize
+    from skimage.segmentation import relabel_sequential
+    from samgeo import SamGeo
+
+    year = year or sam_year(aoi)
+    paths = download_rgb10cm(aoi, year)
+    xmin, ymin, xmax, ymax = aoi_bounds(aoi)
+    H, W = prompts.shape
+    boxes = tree_boxes(prompts)
+    sam = SamGeo(model_type=model_type, automatic=False)
+    pred = sam.predictor
+    f = RES / SAM_RES                                   # 0.5 m px -> SAM px (2.5)
+    core_px, pad_px = int(SAM_CORE_M / RES), int(SAM_PAD_M / RES)
+    srcs = [rasterio.open(p) for p in paths]
+    crowns = []                                         # (prompt_id, score, rows, cols) at 0.5 m
+    n_chunks = 0
+    try:
+        for r0 in range(0, H, core_px):
+            for c0 in range(0, W, core_px):
+                sel = boxes[(boxes.rc >= r0) & (boxes.rc < r0 + core_px) & (boxes.cc >= c0) & (boxes.cc < c0 + core_px)]
+                if sel.empty:
+                    continue
+                R0, C0 = r0 - pad_px, c0 - pad_px          # chunk origin (0.5 m px), may be negative
+                size = core_px + 2 * pad_px
+                bx = (xmin + C0 * RES, ymax - (R0 + size) * RES, xmin + (C0 + size) * RES, ymax - R0 * RES)
+                img, _ = merge(srcs, bounds=bx, res=SAM_RES, indexes=[1, 2, 3], nodata=0)
+                img = np.ascontiguousarray(img.transpose(1, 2, 0)).astype("uint8")
+                pred.set_image(img)
+                n_chunks += 1
+                for k in range(0, len(sel), batch):
+                    s = sel.iloc[k:k + batch]
+                    xy = np.c_[(s.c0 - C0) * f, (s.r0 - R0) * f, (s.c1 - C0) * f, (s.r1 - R0) * f].astype("float32")
+                    tb = pred.transform.apply_boxes_torch(torch.tensor(xy, device=pred.device), img.shape[:2])
+                    m, sc, _ = pred.predict_torch(point_coords=None, point_labels=None, boxes=tb, multimask_output=False)
+                    m, sc = m[:, 0].cpu().numpy(), sc[:, 0].cpu().numpy()
+                    mg = int(round(margin_m / RES))
+                    for j, row in enumerate(s.itertuples()):
+                        if sc[j] < min_score:
+                            continue
+                        # window in 0.5 m px around the box (+ margin), clipped to the AOI
+                        a0, b0 = max(row.r0 - mg, 0), max(row.c0 - mg, 0)
+                        a1, b1 = min(row.r1 + mg, H), min(row.c1 + mg, W)
+                        ys, xs = int(round((a0 - R0) * f)), int(round((b0 - C0) * f))
+                        ye, xe = int(round((a1 - R0) * f)), int(round((b1 - C0) * f))
+                        sub = m[j, ys:ye, xs:xe]
+                        if sub.sum() == 0:
+                            continue
+                        lab_, n_ = ndi.label(sub)
+                        if n_ > 1:
+                            sub = lab_ == (np.argmax(np.bincount(lab_.ravel())[1:]) + 1)
+                        sub = resize(sub.astype("float32"), (a1 - a0, b1 - b0), order=1, anti_aliasing=True) > 0.5
+                        if sub.sum() * RES ** 2 < min_area_m2:
+                            continue
+                        rr, cc = np.nonzero(sub)
+                        crowns.append((row.prompt_id, float(sc[j]), rr + a0, cc + b0))
+                if verbose and n_chunks % 20 == 0:
+                    print(f"  {aoi}: {n_chunks} chunks, {len(crowns)} crowns")
+    finally:
+        for s_ in srcs:
+            s_.close()
+    out = np.zeros((H, W), "int32")
+    order = sorted(range(len(crowns)), key=lambda i: -len(crowns[i][2]))
+    for i in order:
+        out[crowns[i][2], crowns[i][3]] = i + 1
+    # drop crowns that lost most of their area to smaller neighbours (< 4 m² left)
+    n_px = np.bincount(out.ravel(), minlength=len(crowns) + 1)
+    out[n_px[out] < int(min_area_m2 / RES ** 2)] = 0
+    out, fw, _ = relabel_sequential(out)
+    info = pd.DataFrame(dict(old=np.arange(1, len(crowns) + 1),
+                             prompt_id=[c[0] for c in crowns], sam_score=[c[1] for c in crowns]))
+    info["crown_id"] = np.asarray(fw[info.old.values])
+    info = info[info.crown_id > 0].drop(columns="old")
+    if verbose:
+        print(f"  {aoi}: {len(boxes)} boxes -> {len(info)} SAM crowns ({n_chunks} chunks)")
+    return out.astype("int32"), info
+
+
+def delineate_crowns(aoi: str, method: str = "sam", overwrite: bool = False):
+    """Crown labels + attribute table for one AOI, cached as crowns.tif / crowns.parquet.
+
+    Steps: NFI forest mask -> watershed on CHM -> drop smooth objects (roofs) = one box per tree
+    -> (method "sam") box-prompted SAM outlines on the 10 cm image -> attributes
+    (height, area, terrain, NFI deciduous share) -> conifer/deciduous from the leaf-off flight.
+    """
+    import pandas as pd
+    d = aoi_dir(aoi)
+    if (d / "crowns.tif").exists() and (d / "crowns.parquet").exists() and not overwrite:
+        return read_tif(d / "crowns.tif", 1).astype("int32"), pd.read_parquet(d / "crowns.parquet")
+    chm = read_tif(d / "chm.tif", 1)
+    fm = read_tif(d / "forest_mix.tif", 1)
+    lab = watershed_crowns(aoi)
+    info = None
+    if method == "sam":
+        lab, info = sam_crowns(aoi, lab)
     t = crown_table(lab, chm, fm, read_tif(d / "dtm.tif", 1))
+    if info is not None:
+        t = t.merge(info, on="crown_id", how="left")
     ct, thr = crown_type_leafoff(lab, aoi)
     t = t.merge(ct, on="crown_id")
     t.attrs["leafoff_grvi_threshold"] = thr
