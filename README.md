@@ -8,6 +8,10 @@
 
 Beech-rich forests in the Jura were damaged by the drought summers of 2018–2023. This project maps the health of single tree crowns from free swisstopo data: SWISSIMAGE aerial photos, canopy height from swissSURFACE3D − swissALTI3D, and the forest mixture map from the Swiss National Forest Inventory (NFI). It trains three deep-learning models in the Fricktal (AG): a crown detector, a U-Net health segmentation and a pixel-regression vitality forecast. It tests them on a separate tile and in the Ajoie (JU), then projects crown health over 5 and 10 years. The result is an interactive map with a health class, a confidence value, a risk and a management priority for every crown.
 
+[![Animated preview of the interactive map: health classes, a clicked crown, risk of death by 2036 and management priority](results/figures/hr/06_map_preview.gif)](results/maps/forest_health_map.html)
+
+*Preview of the interactive map for the Ajoie test area: crown health in 2020, the details of one example crown, the probability that a crown is dead by 2036, and the management priority. All classes are model results based on aerial colour, not field data. GitHub cannot run the map itself: download [forest_health_map.html](results/maps/forest_health_map.html) (about 18 MB) and open it in a browser. Background: SWISSIMAGE © swisstopo.*
+
 ## Project story in five sentences
 
 1. **Question.** This project investigates which tree crowns in beech-rich Jura forests are healthy, stressed or dead after the 2018–2023 droughts, how confident a model trained in one region is in another, and which stands are likely to deteriorate within 10 years.
